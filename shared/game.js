@@ -42,6 +42,43 @@
   }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
 
+  /* ---- Confetti: stick-shaped pieces that rain down after a correct answer ---- */
+  function confetti(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var cv = document.createElement("canvas");
+    cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:50";
+    var ctx = cv.getContext && cv.getContext("2d");
+    if (!ctx) return;
+    document.body.appendChild(cv);
+    var dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var colors = ["#e6b25c", "#3fb07a", "#e0ac2b", "#c98a3b", "#2f8f5b", "#f2f5f1", "#d9764a"];
+    var parts = [], begin = null, SPAWN_MS = 1500;
+    function spawn(n){
+      for (var i = 0; i < n; i++){
+        parts.push({x: Math.random() * W, y: -20 - Math.random() * 40, w: 4 + Math.random() * 3, h: 10 + Math.random() * 8,
+          vy: 3 + Math.random() * 3.5, vx: (Math.random() - 0.5) * 1.2, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+          sway: Math.random() * 6.28, color: colors[Math.floor(Math.random() * colors.length)]});
+      }
+    }
+    function frame(now){
+      if (begin === null) begin = now;
+      var t = now - begin;
+      if (t < SPAWN_MS) spawn(4);
+      ctx.clearRect(0, 0, W, H);
+      parts = parts.filter(function(p){ return p.y < H + 30; });
+      parts.forEach(function(p){
+        p.sway += 0.05; p.x += p.vx + Math.sin(p.sway); p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (t < SPAWN_MS || parts.length) window.requestAnimationFrame(frame);
+      else if (cv.parentNode) cv.parentNode.removeChild(cv);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
   function init(opts){
     opts = opts || {};
     var app = document.getElementById("app");
@@ -282,6 +319,7 @@
       addRow(g, res); guesses.push(g.join(""));
       if (res.every(function(r){ return r === "hit"; })){
         over = true; endRound("Correct! You got it in " + guesses.length + (guesses.length === 1 ? " guess." : " guesses."));
+        confetti();
       } else {
         livesLeft--;
         if (livesLeft <= 0){ over = true; endRound("Out of lives. The answer was " + target.join("") + "."); }
