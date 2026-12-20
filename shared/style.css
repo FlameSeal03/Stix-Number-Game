@@ -66,3 +66,4 @@ body.home{align-items:center}
 .choice span{color:var(--muted);line-height:1.45}
 .home h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 10px}
 .sharebox{display:block;width:100%;margin-top:8px;font:inherit;font-weight:400;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:8px;padding:8px;resize:none}
+.holiday{display:inline-block;background:var(--board);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem;font-weight:700;margin-bottom:8px}

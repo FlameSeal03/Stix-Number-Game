@@ -32,5 +32,7 @@ window.STICKS_QUESTIONS = [
   { question: "In what year was the US Declaration of Independence adopted?", answer: 1776,
     note: "The Continental Congress approved it on July 4." },
   { question: "How many adult teeth do most people have, including wisdom teeth?", answer: 32,
-    note: "Children have 20 baby teeth, which are replaced as they grow." }
+    note: "Children have 20 baby teeth, which are replaced as they grow." },
+  { question: "How many Olympic medals do the United States have as of December 2026 according to the Team USA website?", answer: 3132,
+    note: "A total of 2769 of these medals are from the Summer Olympics and 363 from the Winter Olympics." }
 ];

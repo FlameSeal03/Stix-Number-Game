@@ -42,6 +42,34 @@
   }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
 
+  /* ---- Holiday helpers ---- */
+  function holidayDay(h, year){
+    var d = h.date;
+    if (d.nth){
+      var first = new Date(Date.UTC(year, d.month - 1, 1)).getUTCDay();
+      var day = 1 + ((d.weekday - first + 7) % 7) + (d.nth - 1) * 7;
+      return Date.UTC(year, d.month - 1, day) / 86400000;
+    }
+    return Date.UTC(year, d.month - 1, d.day) / 86400000;
+  }
+  /* Finds the holiday (if any) whose window includes the given date. */
+  function findHoliday(list, key){
+    var day = dayNumber(key), year = +key.slice(0, 4);
+    for (var y = year - 1; y <= year + 1; y++){
+      for (var i = 0; i < list.length; i++){
+        var h = list[i];
+        if (!h.questions || !h.questions.length) continue;
+        var d = holidayDay(h, y), start = d - (h.daysBefore || 0), end = d + (h.daysAfter || 0);
+        if (day >= start && day <= end) return {h: h, start: start, year: y};
+      }
+    }
+    return null;
+  }
+  function localKey(){
+    var n = new Date();
+    return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+  }
+
   /* ---- Confetti: stick-shaped pieces that rain down after a correct answer ---- */
   function confetti(){
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -89,6 +117,7 @@
     }
     var showQuestion = opts.showQuestion !== false;
     var QUESTIONS = showQuestion ? (window.STICKS_QUESTIONS || []) : [];
+    var HOLIDAYS = (showQuestion && CFG.holidayQuestions !== false) ? (window.STICKS_HOLIDAYS || []) : [];
     var fallbackDigits = (showQuestion ? CFG.randomDigits : CFG.hardModeDigits) || 3;
     var LIVES = CFG.lives || 6;
     var BASE_BUDGET = (CFG.stickBudget === undefined) ? "exact" : CFG.stickBudget;
@@ -123,14 +152,18 @@
     var digitsEl = $("digits"), leftEl = $("left"), livesEl = $("lives"), submitEl = $("submit"),
         clearEl = $("clear"), msgEl = $("msg"), histEl = $("history"), qEl = $("question"),
         hintBtn = $("hint"), hintLine = $("hintline");
-    var target, digitCount, budget, livesLeft, guesses, state, over, current, hintUsed, queue = [];
+    var target, digitCount, budget, livesLeft, guesses, state, over, current, hintUsed, holiday = null, queuePool = null, queue = [];
     var readEls = [], segEls = [];
 
     /* ---- Choosing the question or number ---- */
     function nextQuestion(){
-      if (!QUESTIONS.length) return null;
+      var found = findHoliday(HOLIDAYS, localKey());
+      var pool = found ? found.h.questions : QUESTIONS;
+      holiday = found ? found.h : null;
+      if (!pool.length) return null;
+      if (pool !== queuePool){ queue = []; queuePool = pool; }
       if (!queue.length){
-        queue = QUESTIONS.slice();
+        queue = pool.slice();
         if (CFG.shuffleQuestions !== false){
           for (var i = queue.length - 1; i > 0; i--){
             var j = Math.floor(Math.random() * (i + 1)), t = queue[i]; queue[i] = queue[j]; queue[j] = t;
@@ -143,14 +176,18 @@
     /* Same question for everyone on a given day. Each pass through the list
        uses every question once, in an order that is fixed by the pass number. */
     function dailyQuestion(){
-      var N = QUESTIONS.length;
+      var day = dayNumber(today.key), found = findHoliday(HOLIDAYS, today.key);
+      var pool = found ? found.h.questions : QUESTIONS, seed = found ? "sticks-holiday-" + found.h.name + "-" + found.year : null;
+      var N = pool.length;
       if (!N) return null;
-      var day = dayNumber(today.key), cycle = Math.floor(day / N), pos = day % N;
+      var pos, cycle = Math.floor(day / N);
+      if (found){ holiday = found.h; pos = (day - found.start) % N; }
+      else { pos = day % N; seed = "sticks-cycle-" + cycle; }
       var order = [], i;
       for (i = 0; i < N; i++) order.push(i);
-      var r = rng(hashStr("sticks-cycle-" + cycle));
+      var r = rng(hashStr(seed));
       for (i = N - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
-      return QUESTIONS[order[pos]];
+      return pool[order[pos]];
     }
 
     function hintText(){
@@ -200,7 +237,7 @@
       var won = guesses.length && guesses[guesses.length - 1] === target.join("");
       var icons = {hit: "\uD83D\uDFE9", near: "\uD83D\uDFE8", miss: "\u2B1B"};
       var lines = [
-        showQuestion ? "Sticks Daily: Normal" : "Sticks Daily: Hard",
+        (showQuestion ? "Sticks Daily: Normal" : "Sticks Daily: Hard") + (holiday ? " " + holiday.emoji : ""),
         prettyDate(today.key) + " \u00B7 " + (won ? guesses.length : "X") + "/" + LIVES + (hintUsed ? " \u00B7 hint used" : "")
       ];
       guesses.forEach(function(gs){
@@ -350,6 +387,7 @@
 
     function start(){
       var rand = Math.random;
+      holiday = null;
       if (DAILY){
         rand = rng(hashStr((showQuestion ? "sticks-normal-" : "sticks-hard-") + today.key));
         current = showQuestion ? dailyQuestion() : null;
@@ -364,6 +402,10 @@
       }
       if (qEl){
         qEl.innerHTML = "";
+        if (holiday){
+          var tag = document.createElement("span"); tag.className = "holiday"; tag.textContent = holiday.emoji + " " + holiday.name;
+          qEl.appendChild(tag);
+        }
         var p = document.createElement("p"), s = document.createElement("small");
         p.textContent = current ? current.question : "Guess the hidden number.";
         s.textContent = "The answer has " + target.length + (target.length === 1 ? " digit." : " digits.");
