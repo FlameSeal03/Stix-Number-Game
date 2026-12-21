@@ -1,5 +1,5 @@
 /* ==========================================================
-   STICKS: holiday questions
+   STIX: holiday questions
    Around each holiday, the Normal modes switch to that holiday's
    questions. Edit this file to add holidays or questions.
 

@@ -1,5 +1,5 @@
 /* ==========================================================
-   STICKS: shared game code
+   STIX: shared game code
    Every game page loads this file and calls SticksGame.init().
    A fix or change here applies to every mode.
    ========================================================== */
@@ -41,6 +41,10 @@
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString("en-US", {month: "long", day: "numeric", timeZone: "UTC"});
   }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function keyFromDay(n){
+    var d = new Date(n * 86400000);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+  }
 
   /* ---- Holiday helpers ---- */
   function holidayDay(h, year){
@@ -116,8 +120,12 @@
       return;
     }
     var showQuestion = opts.showQuestion !== false;
-    var QUESTIONS = showQuestion ? (window.STICKS_QUESTIONS || []) : [];
-    var HOLIDAYS = (showQuestion && CFG.holidayQuestions !== false) ? (window.STICKS_HOLIDAYS || []) : [];
+    var MIN_DIGITS = CFG.minAnswerDigits || 1, MAX_DIGITS = CFG.maxAnswerDigits || 9;
+    function fitsDigits(q){ var n = String(q.answer).length; return n >= MIN_DIGITS && n <= MAX_DIGITS; }
+    var QUESTIONS = showQuestion ? (window.STICKS_QUESTIONS || []).filter(fitsDigits) : [];
+    var HOLIDAYS = (showQuestion && CFG.holidayQuestions !== false) ? (window.STICKS_HOLIDAYS || []).map(function(h){
+      return {name: h.name, emoji: h.emoji, date: h.date, daysBefore: h.daysBefore, daysAfter: h.daysAfter, questions: (h.questions || []).filter(fitsDigits)};
+    }) : [];
     var fallbackDigits = (showQuestion ? CFG.randomDigits : CFG.hardModeDigits) || 3;
     var LIVES = CFG.lives || 6;
     var BASE_BUDGET = (CFG.stickBudget === undefined) ? "exact" : CFG.stickBudget;
@@ -125,12 +133,13 @@
     var DAILY = !!opts.daily, TZ = CFG.dailyTimeZone || "America/Chicago";
     var today = DAILY ? zonedNow(TZ) : null;
     var storeKey = DAILY ? "sticks-daily-" + (showQuestion ? "normal" : "hard") + "-" + today.key : "";
+    var streakKey = DAILY ? "sticks-streak-" + (showQuestion ? "normal" : "hard") : "", streakCount = 0;
     var introText = opts.intro || "";
     if (DAILY) introText += " Today\u2019s puzzle: " + prettyDate(today.key) + ".";
 
     app.innerHTML =
       '<a class="back" href="index.html">← Home</a>' +
-      '<h1>' + (opts.title || "Sticks") + '</h1>' +
+      '<h1>' + (opts.title || "Stix") + '</h1>' +
       '<p class="sub">' + introText + '</p>' +
       (showQuestion ? '<div class="q" id="question" aria-live="polite"></div>' : '') +
       '<section class="board" aria-label="Game board">' +
@@ -232,13 +241,31 @@
       if (el) el.textContent = "Next puzzle in " + pad(Math.floor(left / 3600)) + ":" + pad(Math.floor(left % 3600 / 60)) + ":" + pad(left % 60) + ".";
     }
 
+    /* ---- Streaks: consecutive days won, kept in this browser (no account needed) ---- */
+    function isWon(){ return guesses.length > 0 && guesses[guesses.length - 1] === target.join(""); }
+    function readStreak(){
+      try {
+        var s = JSON.parse(localStorage.getItem(streakKey));
+        if (s && typeof s.count === "number" && typeof s.last === "string") return s;
+      } catch (e) {}
+      return null;
+    }
+    function recordWin(){
+      var s = readStreak();
+      if (s && s.last === today.key) return s.count;
+      var count = (s && s.last === keyFromDay(dayNumber(today.key) - 1)) ? s.count + 1 : 1;
+      try { localStorage.setItem(streakKey, JSON.stringify({last: today.key, count: count})); } catch (e) {}
+      return count;
+    }
+
     /* ---- Sharing (daily modes) ---- */
     function shareText(){
       var won = guesses.length && guesses[guesses.length - 1] === target.join("");
       var icons = {hit: "\uD83D\uDFE9", near: "\uD83D\uDFE8", miss: "\u2B1B"};
       var lines = [
-        (showQuestion ? "Sticks Daily: Normal" : "Sticks Daily: Hard") + (holiday ? " " + holiday.emoji : ""),
-        prettyDate(today.key) + " \u00B7 " + (won ? guesses.length : "X") + "/" + LIVES + (hintUsed ? " \u00B7 hint used" : "")
+        (showQuestion ? "Stix Daily: Normal" : "Stix Daily: Hard") + (holiday ? " " + holiday.emoji : ""),
+        prettyDate(today.key) + " \u00B7 " + (won ? guesses.length : "X") + "/" + LIVES + (hintUsed ? " \u00B7 hint used" : "") +
+          (won && streakCount ? " \u00B7 \uD83D\uDD25 " + streakCount + "-day streak" : "")
       ];
       guesses.forEach(function(gs){
         lines.push(score(gs.split(""), target).map(function(r){ return icons[r]; }).join(""));
@@ -372,6 +399,16 @@
         var n = document.createElement("span"); n.className = "note"; n.textContent = current.note; msgEl.appendChild(n);
       }
       if (DAILY){
+        var st = document.createElement("span"), prev;
+        st.className = "streak";
+        if (isWon()){
+          streakCount = recordWin();
+          st.textContent = "\uD83D\uDD25 " + streakCount + "-day streak";
+          msgEl.appendChild(st);
+        } else if ((prev = readStreak()) && prev.count > 0 && prev.last === keyFromDay(dayNumber(today.key) - 1)){
+          st.textContent = "Your " + prev.count + "-day streak has ended.";
+          msgEl.appendChild(st);
+        }
         var sb = document.createElement("button");
         sb.type = "button"; sb.className = "btn main"; sb.textContent = "Share results";
         sb.style.cssText = "margin-top:12px;width:100%"; sb.addEventListener("click", shareResults);

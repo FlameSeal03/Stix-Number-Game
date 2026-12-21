@@ -1,5 +1,5 @@
 /* ==========================================================
-   STICKS: settings
+   STIX: settings
    Edit this file to change how the game plays. Questions live
    in data/questions.js. Save, refresh the page, and the changes apply.
    ========================================================== */
@@ -25,6 +25,11 @@ window.STICKS_CONFIG = {
      The cost is paid once per round, and the hint is unavailable
      if it would use the player's last life. */
   hintCost: 1,
+
+  /* Fewest and most digits an answer may have. Questions in questions.js
+     and holidays.js whose answers fall outside this range are skipped. */
+  minAnswerDigits: 2,
+  maxAnswerDigits: 4,
 
   /* Show the questions in random order (true) or in the order
      listed in questions.js (false). */

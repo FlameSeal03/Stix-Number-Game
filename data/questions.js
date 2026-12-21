@@ -1,11 +1,12 @@
 /* ==========================================================
-   STICKS: questions
+   STIX: questions
    Add, remove or edit questions here. No other file needs to
    change. Save it, refresh the page, and the changes apply.
 
    Each question needs:
      question: what the player sees
-     answer:   the number to guess (a whole number from 0 up)
+     answer:   the number to guess: a whole number with 2 to 4 digits
+               (10 to 9999)
    Optional:
      note:     a fact shown after the round ends
 
@@ -32,7 +33,5 @@ window.STICKS_QUESTIONS = [
   { question: "In what year was the US Declaration of Independence adopted?", answer: 1776,
     note: "The Continental Congress approved it on July 4." },
   { question: "How many adult teeth do most people have, including wisdom teeth?", answer: 32,
-    note: "Children have 20 baby teeth, which are replaced as they grow." },
-  { question: "How many Olympic medals do the United States have as of December 2026 according to the Team USA website?", answer: 3132,
-    note: "A total of 2769 of these medals are from the Summer Olympics and 363 from the Winter Olympics." }
+    note: "Children have 20 baby teeth, which are replaced as they grow." }
 ];
