@@ -165,21 +165,24 @@
     var readEls = [], segEls = [];
 
     /* ---- Choosing the question or number ---- */
+    /* Unlimited mode: every regular question and every holiday question,
+       in any order, no matter what day it is. */
+    var allPool = QUESTIONS.map(function(q){ return {q: q, h: null}; });
+    HOLIDAYS.forEach(function(h){ h.questions.forEach(function(q){ allPool.push({q: q, h: h}); }); });
+
     function nextQuestion(){
-      var found = findHoliday(HOLIDAYS, localKey());
-      var pool = found ? found.h.questions : QUESTIONS;
-      holiday = found ? found.h : null;
-      if (!pool.length) return null;
-      if (pool !== queuePool){ queue = []; queuePool = pool; }
+      if (!allPool.length) return null;
       if (!queue.length){
-        queue = pool.slice();
+        queue = allPool.slice();
         if (CFG.shuffleQuestions !== false){
           for (var i = queue.length - 1; i > 0; i--){
             var j = Math.floor(Math.random() * (i + 1)), t = queue[i]; queue[i] = queue[j]; queue[j] = t;
           }
         }
       }
-      return queue.shift();
+      var item = queue.shift();
+      holiday = item.h;
+      return item.q;
     }
 
     /* Same question for everyone on a given day. Each pass through the list

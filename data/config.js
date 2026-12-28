@@ -46,8 +46,10 @@ window.STICKS_CONFIG = {
   /* The time zone whose midnight starts a new daily puzzle. Everyone gets
      the same puzzle no matter where they are. Use a name like
      "America/Chicago" (Central) or "America/New_York" (Eastern). */
-  /* Switch the Normal modes to themed questions around holidays (true) or
-     always use the regular list (false). Holidays live in holidays.js. */
+  /* Use holiday questions (true) or only the regular list (false).
+     When true, Daily Normal switches to themed questions around each
+     holiday, and Unlimited Normal mixes in every holiday's questions all
+     year, with a holiday label above them. Holidays live in holidays.js. */
   holidayQuestions: true,
 
   dailyTimeZone: "America/Chicago"
