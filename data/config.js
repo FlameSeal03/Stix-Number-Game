@@ -50,7 +50,7 @@ window.STICKS_CONFIG = {
      Google Form. The Help window shows a "Submit a question" button only
      when this is filled in. It must start with https://. Leave it as an
      empty pair of quotes to hide the button. */
-  questionFormUrl: "",
+  questionFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeX-IPd6G9AiGTODxr5SjNXM-OdngAmxjId8hMQaNLXfuKLLA/viewform?usp=publish-editor",
 
   /* Use holiday questions (true) or only the regular list (false).
      When true, Daily Normal switches to themed questions around each
