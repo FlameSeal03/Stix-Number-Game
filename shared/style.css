@@ -8,7 +8,7 @@
   :root{--bg:#14201c; --board:#1c2c26; --ink:#edf3ee; --muted:#9cb0a7; --slot:#2b3f37;
   --stick:#e6b25c; --stick-edge:#b9822f; --hit:#3fb07a; --near:#e0ac2b; --miss:#4d5f58; --line:#2f4339;}
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
 main{width:100%;max-width:520px}
@@ -72,3 +72,6 @@ body.home{align-items:center}
 .topic label{font-weight:700}
 .topic select{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--board);color:var(--ink)}
 .topic select:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+
+/* Quick repeated taps on the sticks should not select text or flash a highlight. */
+.digits,.actions,.stats,.seg,.btn{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
