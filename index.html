@@ -8,6 +8,7 @@
 </head>
 <body class="home">
 <main>
+  <div class="topbar"><span id="helpslot"></span></div>
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1>Stix</h1>
   <p class="sub">Guess the number by building it out of sticks. Choose how you want to play.</p>
@@ -18,5 +19,10 @@
   <a class="choice" href="unlimited_normal.html"><b>Unlimited: Normal</b><span>Answer a question with a number. Pick a topic or play them all, as many rounds as you like.</span></a>
   <a class="choice" href="unlimited_hard.html"><b>Unlimited: Hard</b><span>No question. Only the sticks and your lives to go on.</span></a>
 </main>
+<script src="data/config.js"></script>
+<script src="shared/help.js"></script>
+<script>
+if (window.SticksHelp) SticksHelp.mount(document.getElementById("helpslot"), { page: "home" });
+</script>
 </body>
 </html>

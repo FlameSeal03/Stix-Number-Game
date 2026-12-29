@@ -140,7 +140,7 @@
     var TOPICS = !!opts.topics && showQuestion && !DAILY;
 
     app.innerHTML =
-      '<a class="back" href="index.html">← Home</a>' +
+      '<div class="topbar"><a class="back" href="index.html">← Home</a><span id="helpslot"></span></div>' +
       '<h1>' + (opts.title || "Stix") + '</h1>' +
       '<p class="sub">' + introText + '</p>' +
       (TOPICS ? '<div class="topic"><label for="topic">Topic</label><select id="topic"></select></div>' : '') +
@@ -161,6 +161,7 @@
       '<p class="rules">Tap a slot to place or remove a stick. Every digit is drawn like a calculator display, so a <b>0</b> takes 6 sticks, a <b>1</b> takes 2 and an <b>8</b> takes 7. After each guess, <b>green</b> means the right digit in the right place, <b>yellow</b> means the digit is in the answer but elsewhere, and <b>gray</b> means it isn’t in the answer. A wrong guess costs one life.</p>';
 
     var $ = function(id){ return app.querySelector("#" + id); };
+    if (window.SticksHelp) window.SticksHelp.mount($("helpslot"), {page: DAILY ? "daily" : "unlimited", hasQuestion: showQuestion, topics: TOPICS});
     var digitsEl = $("digits"), leftEl = $("left"), livesEl = $("lives"), submitEl = $("submit"),
         clearEl = $("clear"), msgEl = $("msg"), histEl = $("history"), qEl = $("question"),
         hintBtn = $("hint"), hintLine = $("hintline");

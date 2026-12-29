@@ -46,6 +46,12 @@ window.STICKS_CONFIG = {
   /* The time zone whose midnight starts a new daily puzzle. Everyone gets
      the same puzzle no matter where they are. Use a name like
      "America/Chicago" (Central) or "America/New_York" (Eastern). */
+  /* A link where players can send in their own questions, for example a
+     Google Form. The Help window shows a "Submit a question" button only
+     when this is filled in. It must start with https://. Leave it as an
+     empty pair of quotes to hide the button. */
+  questionFormUrl: "",
+
   /* Use holiday questions (true) or only the regular list (false).
      When true, Daily Normal switches to themed questions around each
      holiday, and Unlimited Normal mixes in every holiday's questions all

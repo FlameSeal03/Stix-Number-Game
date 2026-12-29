@@ -75,3 +75,28 @@ body.home{align-items:center}
 
 /* Quick repeated taps on the sticks should not select text or flash a highlight. */
 .digits,.actions,.stats,.seg,.btn{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+/* Help button and pop-up */
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.topbar .back{margin-bottom:0}
+#helpslot{margin-left:auto}
+.helpbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;padding:5px 14px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer}
+.helpbtn:hover{border-color:var(--ink)}
+.helpbtn:focus-visible,.helpclose:focus-visible,.helplink:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.hb-icon{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--board);display:grid;place-items:center;font-size:.95rem;font-weight:800}
+.helpoverlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(10,20,16,.62);display:flex;justify-content:center;padding:16px;overflow-y:auto;z-index:100}
+.helppanel{background:var(--board);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;margin:auto;padding:18px 20px 22px;line-height:1.5}
+.helphead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.helppanel h2{margin:0;font-size:1.5rem;text-transform:none;letter-spacing:normal;color:var(--ink)}
+.helppanel h3{font-size:1.05rem;margin:22px 0 8px}
+.helppanel ul,.helppanel ol{margin:0;padding-left:20px}
+.helppanel li{margin-bottom:8px}
+.helpclose{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.helplink{display:inline-block;font-weight:700;color:var(--board);background:var(--ink);padding:10px 16px;border-radius:10px;text-decoration:none}
+.chip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-weight:800;font-size:.9rem;color:#fff;vertical-align:middle}
+.chip.hit{background:var(--hit)}.chip.near{background:var(--near);color:#1d2b26}.chip.miss{background:var(--miss)}
+.digitgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:.8rem}
+.dcell b{font-size:1.05rem}
+.dcell span{color:var(--muted)}
+.hnote{color:var(--muted);margin:10px 0 0;font-size:.92rem}
