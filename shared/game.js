@@ -137,10 +137,13 @@
     var introText = opts.intro || "";
     if (DAILY) introText += " Today\u2019s puzzle: " + prettyDate(today.key) + ".";
 
+    var TOPICS = !!opts.topics && showQuestion && !DAILY;
+
     app.innerHTML =
       '<a class="back" href="index.html">← Home</a>' +
       '<h1>' + (opts.title || "Stix") + '</h1>' +
       '<p class="sub">' + introText + '</p>' +
+      (TOPICS ? '<div class="topic"><label for="topic">Topic</label><select id="topic"></select></div>' : '') +
       (showQuestion ? '<div class="q" id="question" aria-live="polite"></div>' : '') +
       '<section class="board" aria-label="Game board">' +
         '<div class="stats"><div>Sticks left: <b id="left"></b></div><div>Lives: <b id="lives"></b></div></div>' +
@@ -167,13 +170,21 @@
     /* ---- Choosing the question or number ---- */
     /* Unlimited mode: every regular question and every holiday question,
        in any order, no matter what day it is. */
-    var allPool = QUESTIONS.map(function(q){ return {q: q, h: null}; });
-    HOLIDAYS.forEach(function(h){ h.questions.forEach(function(q){ allPool.push({q: q, h: h}); }); });
+    var allPool = QUESTIONS.map(function(q){ return {q: q, h: null, c: q.category || ""}; });
+    HOLIDAYS.forEach(function(h){ h.questions.forEach(function(q){ allPool.push({q: q, h: h, c: "Holidays"}); }); });
+    var topic = "all";
+
+    function poolForTopic(){
+      if (topic === "all") return allPool;
+      var p = allPool.filter(function(i){ return i.c === topic; });
+      return p.length ? p : allPool;
+    }
 
     function nextQuestion(){
-      if (!allPool.length) return null;
+      var pool = poolForTopic();
+      if (!pool.length) return null;
       if (!queue.length){
-        queue = allPool.slice();
+        queue = pool.slice();
         if (CFG.shuffleQuestions !== false){
           for (var i = queue.length - 1; i > 0; i--){
             var j = Math.floor(Math.random() * (i + 1)), t = queue[i]; queue[i] = queue[j]; queue[j] = t;
@@ -459,6 +470,30 @@
       hintLine.textContent = "";
       say(""); build(); render();
       if (DAILY) restore();
+    }
+
+    /* Topic menu (Unlimited Normal): "All questions" plus each category. */
+    if (TOPICS){
+      var sel = $("topic"), counts = {}, names = [], saved = null;
+      allPool.forEach(function(i){
+        if (!i.c) return;
+        if (!counts[i.c]){ counts[i.c] = 0; names.push(i.c); }
+        counts[i.c]++;
+      });
+      names.sort();
+      try { saved = localStorage.getItem("sticks-topic"); } catch (e) {}
+      if (saved && counts[saved]) topic = saved;
+      var addOption = function(value, label){
+        var o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o);
+      };
+      addOption("all", "All questions (" + allPool.length + ")");
+      names.forEach(function(n){ addOption(n, n + " (" + counts[n] + ")"); });
+      sel.value = topic;
+      sel.addEventListener("change", function(){
+        topic = sel.value; queue = [];
+        try { localStorage.setItem("sticks-topic", topic); } catch (e) {}
+        start();
+      });
     }
 
     if (CFG.hintsEnabled === false) hintBtn.style.display = "none";
